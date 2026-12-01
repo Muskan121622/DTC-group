@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import shutil
+import subprocess
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
@@ -41,9 +43,15 @@ class EvidenceStore:
         if first is None:
             raise RuntimeError("Could not decode first clip frame")
         height, width = first.shape[:2]
+        used_codec = "avc1"
         writer = cv2.VideoWriter(
             str(absolute), cv2.VideoWriter_fourcc(*"avc1"), fps, (width, height)
         )
+        if not writer.isOpened():
+            used_codec = "mp4v"
+            writer = cv2.VideoWriter(
+                str(absolute), cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height)
+            )
         if not writer.isOpened():
             raise RuntimeError("Could not open video writer")
         try:
@@ -53,6 +61,28 @@ class EvidenceStore:
                     writer.write(frame)
         finally:
             writer.release()
+        if used_codec != "avc1" and shutil.which("ffmpeg"):
+            transcoded = absolute.with_suffix(".h264.mp4")
+            result = subprocess.run(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-i",
+                    str(absolute),
+                    "-c:v",
+                    "libx264",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-movflags",
+                    "+faststart",
+                    str(transcoded),
+                ],
+                capture_output=True,
+            )
+            if result.returncode == 0 and transcoded.exists() and transcoded.stat().st_size >= 1024:
+                transcoded.replace(absolute)
+            else:
+                transcoded.unlink(missing_ok=True)
         if absolute.stat().st_size < 1024:
             raise RuntimeError("Encoded clip is unexpectedly small; video writer may have failed")
         return relative.as_posix()

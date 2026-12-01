@@ -3,12 +3,16 @@ services:
     build: .
     ports:
       - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
     environment:
-      DTC_DATABASE_URL: sqlite:///./data/dtc.db
+      DTC_DATABASE_URL: ${DTC_DATABASE_URL:-sqlite:///./data/dtc.db}
       DTC_EVIDENCE_DIR: ./data/evidence
       DTC_REPORT_DIR: ./data/reports
       DTC_LOG_DIR: ./data/logs
       DTC_DEFAULT_CAMERA_SOURCE: ${DTC_DEFAULT_CAMERA_SOURCE:-0}
+      DTC_AUTOSTART_CAMERA: ${DTC_AUTOSTART_CAMERA:-false}
       DTC_YOLO_MODEL: ${DTC_YOLO_MODEL:-yolov8n.pt}
       DTC_DEVICE: ${DTC_DEVICE:-auto}
       DTC_WHATSAPP_MODE: ${DTC_WHATSAPP_MODE:-mock}
