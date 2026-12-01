@@ -1,0 +1,6 @@
+name,location,ip,port,username,password,channel,profile
+Gate Camera 01,North Gate,192.168.1.101,554,ai_monitor,SiteSecure@2026,102,gate
+Gate Camera 02,South Gate,192.168.1.102,554,ai_monitor,SiteSecure@2026,102,gate
+Material Yard Central,Steel Storage,192.168.1.103,554,ai_monitor,SiteSecure@2026,102,material
+Perimeter Fence 01,East Wall,192.168.1.104,554,ai_monitor,SiteSecure@2026,102,restricted
+Tower 1 Scaffolding,Block A Scaffolding,192.168.1.105,554,ai_monitor,SiteSecure@2026,102,restricted

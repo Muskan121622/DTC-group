@@ -134,9 +134,15 @@ When deploying this system for an enterprise client across ~100 cameras, **zero 
 ### 3. Step-by-Step Corporate Deployment
 
 1. **Step 1 — Network Discovery & Camera Mapping:**
-   * Export the IP/RTSP camera list from the Hikvision NVR or HikCentral.
-   * Assign cameras to zone templates (`Gate`, `Material Yard`, `Perimeter`, `Active Tower`).
-2. **Step 2 — Environment Configuration (`.env`):**
+   * Place the DTC Edge AI server on the site's local CCTV network/VLAN (e.g. `192.168.1.0/24`).
+   * Create a dedicated read-only surveillance user on the Hikvision NVR (e.g. `ai_monitor` / `SiteSecure@2026`).
+   * Export the camera list or fill in `scripts/example_cameras.csv` with camera names, IPs, and profile tags (`gate`, `material`, `restricted`).
+2. **Step 2 — Bulk Onboard 100 Cameras (1-Command):**
+   ```bash
+   python scripts/bulk_import_cameras.py --csv scripts/example_cameras.csv
+   ```
+   * The script auto-generates the RTSP substream URLs, assigns optimized zone configurations (ANPR for gates, loading-dwell for material yards, intrusion-dwell for perimeter walls), and loads all 100 cameras into the database in seconds.
+3. **Step 3 — Environment Configuration (`.env`):**
    ```ini
    DTC_DATABASE_URL=postgresql://user:pass@corporate-db:5432/dtc_security
    DTC_WHATSAPP_MODE=meta
@@ -146,15 +152,13 @@ When deploying this system for an enterprise client across ~100 cameras, **zero 
    DTC_INFERENCE_FPS=4
    DTC_DEVICE=cuda
    ```
-3. **Step 3 — Launch via Docker Compose:**
+4. **Step 4 — Production Launch via Docker Compose:**
    ```bash
    docker compose up -d
    ```
-4. **Step 4 — Set Up WhatsApp Business & Webhook:**
-   * Authorize site managers' numbers in the Meta Developer / Business Manager console.
-   * Management receives instant critical alerts with camera name, incident type, and snapshot links.
-5. **Step 5 — Automated Daily Executive Reports:**
-   * The built-in scheduler automatically compiles shift analytics every morning at 07:00 UTC and generates audit-ready Excel (`.xlsx`) and PDF incident summaries for site directors.
+5. **Step 5 — WhatsApp Business & Automated Executive Reports:**
+   * Site security and directors instantly receive real-time critical WhatsApp alerts with snapshots.
+   * The built-in scheduler compiles shift analytics every morning at 07:00 UTC and generates audit-ready Excel (`.xlsx`) and PDF incident summaries.
 
 ---
 
